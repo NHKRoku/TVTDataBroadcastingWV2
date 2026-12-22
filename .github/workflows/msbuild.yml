@@ -75,8 +75,8 @@ jobs:
       run: |
         msbuild /m /p:Configuration=$env:BUILD_CONFIGURATION /p:Platform=$env:PLATFORM "/p:TVTDataBroadcastingWV2Version=L""$env:VERSION""" $env:SOLUTION_FILE_PATH
 
-    # Prepare artifact
-        - name: Prepare artifact
+       # Prepare artifact
+    - name: Prepare artifact
       env:
         DIR: TVTDataBroadcastingWV2-x64
         PLATFORM: x64
@@ -111,7 +111,7 @@ jobs:
         Copy-Item browser/node_modules/web-bml-fonts/LICENSE.txt "artifact/$dir/TVTDataBroadcastingWV2/resources/dist/fonts-LICENSE.txt"
         Copy-Item browser/dist/TVTDataBroadcastingWV2.js.LICENSE.txt "artifact/$dir/TVTDataBroadcastingWV2/resources/dist/"
         Copy-Item browser/TVTDataBroadcastingWV2.html "artifact/$dir/TVTDataBroadcastingWV2/resources/"
-
+        
     # Upload artifact
     - name: Generate artifact
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
