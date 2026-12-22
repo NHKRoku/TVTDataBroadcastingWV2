@@ -76,23 +76,41 @@ jobs:
         msbuild /m /p:Configuration=$env:BUILD_CONFIGURATION /p:Platform=$env:PLATFORM "/p:TVTDataBroadcastingWV2Version=L""$env:VERSION""" $env:SOLUTION_FILE_PATH
 
     # Prepare artifact
-    - name: Prepare artifact
+        - name: Prepare artifact
       env:
         DIR: TVTDataBroadcastingWV2-x64
         PLATFORM: x64
+      shell: pwsh
       run: |
-        $dir="$env:DIR"
-        mkdir artifact/$dir/
-        copy LICENSE artifact/$dir/TVTDataBroadcastingWV2-LICENSE
-        copy LICENSE.nlohmann.json.txt artifact/$dir/TVTDataBroadcastingWV2-LICENSE.json.txt
-        copy README.md artifact/$dir/TVTDataBroadcastingWV2-README.txt
-        copy Release/TVTDataBroadcastingWV2.tvtp artifact/$dir/
-        mkdir artifact/$dir/TVTDataBroadcastingWV2/resources/dist/
-        copy browser/dist/TVTDataBroadcastingWV2.js artifact/$dir/TVTDataBroadcastingWV2/resources/dist/
-        copy browser/node_modules/web-bml-fonts/*.woff2 artifact/$dir/TVTDataBroadcastingWV2/resources/dist/
-        copy browser/node_modules/web-bml-fonts/LICENSE.txt artifact/$dir/TVTDataBroadcastingWV2/resources/dist/fonts-LICENSE.txt
-        copy browser/dist/TVTDataBroadcastingWV2.js.LICENSE.txt artifact/$dir/TVTDataBroadcastingWV2/resources/dist/
-        copy browser/TVTDataBroadcastingWV2.html artifact/$dir/TVTDataBroadcastingWV2/resources/
+        $dir = "$env:DIR"
+        New-Item -ItemType Directory -Force "artifact/$dir" | Out-Null
+
+        $tvtp = "Release/TVTDataBroadcastingWV2.tvtp"
+        if (!(Test-Path $tvtp)) {
+          $tvtp = "$env:PLATFORM/Release/TVTDataBroadcastingWV2.tvtp"
+        }
+
+        if (!(Test-Path $tvtp)) {
+          Write-Host "Cannot find TVTDataBroadcastingWV2.tvtp"
+          Write-Host "Searching build output..."
+          Get-ChildItem -Path . -Filter TVTDataBroadcastingWV2.tvtp -Recurse |
+            Select-Object -ExpandProperty FullName
+          throw "TVTDataBroadcastingWV2.tvtp not found"
+        }
+
+        Copy-Item $tvtp "artifact/$dir/"
+
+        Copy-Item LICENSE "artifact/$dir/TVTDataBroadcastingWV2-LICENSE"
+        Copy-Item LICENSE.nlohmann.json.txt "artifact/$dir/TVTDataBroadcastingWV2-LICENSE.json.txt"
+        Copy-Item README.md "artifact/$dir/TVTDataBroadcastingWV2-README.txt"
+
+        New-Item -ItemType Directory -Force "artifact/$dir/TVTDataBroadcastingWV2/resources/dist" | Out-Null
+
+        Copy-Item browser/dist/TVTDataBroadcastingWV2.js "artifact/$dir/TVTDataBroadcastingWV2/resources/dist/"
+        Copy-Item browser/node_modules/web-bml-fonts/*.woff2 "artifact/$dir/TVTDataBroadcastingWV2/resources/dist/"
+        Copy-Item browser/node_modules/web-bml-fonts/LICENSE.txt "artifact/$dir/TVTDataBroadcastingWV2/resources/dist/fonts-LICENSE.txt"
+        Copy-Item browser/dist/TVTDataBroadcastingWV2.js.LICENSE.txt "artifact/$dir/TVTDataBroadcastingWV2/resources/dist/"
+        Copy-Item browser/TVTDataBroadcastingWV2.html "artifact/$dir/TVTDataBroadcastingWV2/resources/"
 
     # Upload artifact
     - name: Generate artifact
