@@ -5,7 +5,7 @@
   "license": "MIT",
   "dependencies": {
     "aribb24.js": "^1.10.9",
-    "web-bml": "github:NHKRoku/web-bml#7832397e05d5dc1f3959abde840651d0591fa529",
+    "web-bml": "git+https://github.com/NHKRoku/web-bml.git#7832397e05d5dc1f3959abde840651d0591fa529",
     "web-bml-fonts": "^1.0.0"
   },
   "scripts": {
